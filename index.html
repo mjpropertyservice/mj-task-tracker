@@ -490,6 +490,8 @@ body[data-page="dashboard"] .page-head::after{right:0;border-radius:0 22px 22px 
 .top .track-logo{background:#fff}
 @media (min-width:1024px){ .top .track-logo{padding:12px 14px} .top .brand span{font-size:.88rem;font-weight:600;color:rgba(255,255,255,.85);white-space:nowrap} }
 @media (max-width:1023px){ .top .track-logo{height:36px;padding:4px 8px} .top .brand span{display:none} }
+.top .brand .brand-en{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:.68rem;font-weight:500;font-style:italic;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.62);white-space:nowrap}
+.top .brand .brand-en::before{content:"";width:18px;height:2px;background:var(--lime);flex:none}
 </style>
 </head>
 <body>
@@ -1235,7 +1237,7 @@ function renderShell(){
   $("#app").innerHTML = `
     ${DEMO ? `<div class="demo-bar no-print">โหมดสาธิต · ข้อมูลทั้งหมดเป็นตัวอย่าง การแก้ไขจะหายเมื่อรีเฟรชหน้า</div>` : ""}
     <header class="top"><div class="top-in">
-      <div class="brand"><img class="logo track-logo" src="brand-lockup.png" alt="MJ TRACK"><span>${inExec() ? "Executive Meeting · สำนักงานใหญ่" : "ติดตามงานและผลการปฏิบัติงาน"}</span></div>
+      <div class="brand"><img class="logo track-logo" src="brand-lockup.png" alt="MJ TRACK"><span class="brand-tx">${inExec() ? "Executive Meeting · สำนักงานใหญ่" : "ติดตามงานและผลการปฏิบัติงาน"}<small class="brand-en">${inExec() ? "HQ Meeting Follow-up" : "Task &amp; Performance Tracking"}</small></span></div>
       ${sw}<nav class="nav" aria-label="เมนูหลัก">${tabs.map(([k,l]) => `<button data-view="${k}" ${S.view === k ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</nav>
       <div class="who">${getsNotifs() ? `<button class="btn sm bell" id="bellBtn" aria-label="แจ้งเตือน ${unreadCount()} รายการที่ยังไม่อ่าน">แจ้งเตือน${unreadCount() ? ` <span class="badge">${unreadCount()}</span>` : ""}</button>` : ""}
         <span class="role-chip">${esc(roleName(role()))}</span><strong>${esc(S.me.display_name || loginLabel(S.me.email))}</strong>
