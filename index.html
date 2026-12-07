@@ -2170,7 +2170,7 @@ function pageHeader(model){
 /* ตำแหน่งในช่องลงนาม: อาคารชุด / หมู่บ้านจัดสรร / สำนักงานใหญ่ */
 function signTitles(){
   const u = isSingle() ? unitOf(S.scope) || {} : {};
-  return u.kind === "hq" ? [(S.me && S.me.position) || "ผู้จัดทำรายงาน", "ประธานเจ้าหน้าที่บริหาร (CEO)"] : [KIND_MGR[u.kind] || "ผู้จัดการอาคาร", "ผู้จัดการฝ่ายบริหารทรัพย์สิน"];
+  return u.kind === "hq" ? [(S.me && S.me.position) || "ผู้จัดทำรายงาน", "ประธานเจ้าหน้าที่บริหาร"] : [KIND_MGR[u.kind] || "ผู้จัดการอาคาร", "ผู้จัดการฝ่ายบริหารทรัพย์สิน"];
 }
 function signHTML(withTitles, review){
   const [tMaker, tChecker] = signTitles();
