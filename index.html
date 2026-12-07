@@ -292,6 +292,25 @@ table.bulk .rm{border:0;background:none;color:var(--muted);font-size:1.2rem;curs
 .ogrp legend label{font-weight:400;font-size:.85rem;display:flex;gap:6px;align-items:center;cursor:pointer}
 .ogrp.exec{background:rgba(20,35,63,.04)}
 .deptbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.olay{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}
+@media (max-width:900px){ .olay{grid-template-columns:1fr} }
+.oside{position:sticky;top:12px;max-height:calc(100vh - 40px);display:flex;flex-direction:column;padding:10px}
+.oside input{margin-bottom:8px}
+.olist{overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.olist .grp{font-size:.74rem;font-weight:700;color:var(--muted);padding:10px 8px 4px;border-top:1px solid var(--line);margin-top:4px;letter-spacing:.02em}
+.olist .grp:first-child{border-top:0;margin-top:0}
+.olist button{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;border:0;background:none;padding:7px 8px;border-radius:8px;cursor:pointer;font:inherit;font-size:.88rem;color:var(--ink)}
+.olist button small{display:block;color:var(--muted);font-size:.74rem}
+.olist button:hover{background:var(--accent-soft)}
+.olist button[aria-current="true"]{background:var(--brand-1);color:#fff}
+.olist button[aria-current="true"] small{color:rgba(255,255,255,.75)}
+.olist .badge{flex:none;font-size:.72rem;border-radius:999px;padding:1px 7px;background:var(--accent-soft);color:var(--brand-1)}
+.olist button[aria-current="true"] .badge{background:rgba(255,255,255,.2);color:#fff}
+.checks.compact{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px}
+.checks.compact label{padding:5px 8px;font-size:.84rem;align-items:center}
+.ohead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ohead h2{margin:0}
+.t tr.grp-row td{background:var(--accent-soft);font-weight:700;color:var(--brand-1);font-size:.85rem;padding:6px 10px}
 
 /* report sheet — printed document convention (white A4) */
 .rep-controls{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:14px}
@@ -547,7 +566,7 @@ const EXEC_CATEGORY = { hq_all:"ทุกฝ่าย / ร่วมกัน", 
   hq_eng:"EMG · ฝ่ายวิศวกรรม", hq_fin:"FIN · ฝ่ายการเงินอาคารชุด", hq_fina:"FIN · ฝ่ายบัญชีอาคารชุด", hq_acc:"ACC · ฝ่ายบัญชี / บริหารองค์กรส่วนกลาง",
   hq_hr:"HR · ฝ่ายทรัพยากรบุคคล", hq_bd:"BD · ฝ่ายพัฒนาธุรกิจและการตลาด", hq_it:"IT · ฝ่ายเทคโนโลยีและดิจิทัล", hq_mjs:"MJS · MJS Engineering and Technology (บริการวิศวกรรมและเทคโนโลยีอาคาร)", hq_mjso:"MJSO · MJ Property Solution Co.,Ltd. (นายหน้าและที่ปรึกษาอสังหาริมทรัพย์)" };
 const HQ_DEPT = Object.fromEntries(Object.entries(EXEC_CATEGORY).filter(([k]) => k !== "hq_all"));
-const HQ_POSITIONS = ["CEO","PMO & Data Analyst","PFM (ผู้จัดการกลุ่มโครงการ)","AM กทม.","AM ภูเก็ต","เลขานุการ PFM","Engineering Manager","Asst. Engineering Manager",
+const HQ_POSITIONS = ["CEO","PMO & Data Analyst","PFM (ผู้จัดการกลุ่มโครงการ)","AM (ผู้จัดการพื้นที่) · โซน HO กรุงเทพฯ","AM (ผู้จัดการพื้นที่) · โซน HB ภูเก็ต","เลขานุการฝ่าย PFM / AM","Engineering Manager","Asst. Engineering Manager",
   "Asset & Capex Engineer","Finance & Account Manager","Senior Accountant","Accountant","Senior Finance","HR Manager","HRM Officer (Payroll/Welfare)","Recruitment Officer",
   "Corporate Finance Manager","BD Manager","Marketing & Content Officer (Group)","IT & Digital Lead","GM","Admin","Agent"];
 const EXEC_LEVEL = { none:"ไม่เห็นเมนู Executive Meeting", member:"สมาชิกฝ่าย · เห็นงานของฝ่ายตนเอง + ทุกฝ่าย · เพิ่ม/แก้ไข/ยกเลิกได้",
@@ -817,6 +836,7 @@ class DemoDB {
     this.P.forEach(p => { if (!p.exec_access) p.exec_access = p.user_id === "u-exec" ? "viewer" : p.user_id === "u-ops1" ? "member" : "none"; });
     Object.assign(this.P.find(p => p.user_id === "u-exec"), {hq_dept:"hq_ceo", position:"CEO"});
     Object.assign(this.P.find(p => p.user_id === "u-ops1"), {hq_dept:"hq_om", position:"PFM (ผู้จัดการกลุ่มโครงการ)"});
+    Object.assign(this.P.find(p => p.user_id === "u-ops2"), {hq_dept:"hq_om", position:"AM (ผู้จัดการพื้นที่) · โซน HO กรุงเทพฯ"});
     Object.assign(this.P.find(p => p.user_id === "u-admin"), {hq_dept:"hq_it", position:"IT & Digital Lead"});
     this.P.forEach(p => { p.email_due = true; p.email_digest = this.role_(p).scope !== "own_unit"; p.notify_email = null; p.report_freq = p.role === "committee" ? "monthly" : p.role === "hq_viewer" ? "weekly" : "none"; });
     this.NS = {id:1, due_days:3, due_hour:7, digest_dow:1, digest_hour:8, updated_at:null, updated_by:null};
@@ -1622,7 +1642,7 @@ function renderTasks(){
     <div class="filters">
       <input class="q" id="fq" type="search" placeholder="ค้นหาชื่องาน ผู้รับผิดชอบ อ้างอิงมติ หรือเลขที่งาน" value="${esc(S.f.q)}" aria-label="ค้นหา">
       <select id="fs" aria-label="สถานะ"><option value="">ทุกสถานะ</option><option value="late">เกินกำหนด</option>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("")}</select>
-      <select id="fc" aria-label="${catName()}"><option value="">ทุก${catName()}</option>${Object.entries(CATEGORY).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+      <select id="fc" aria-label="${catName()}"><option value="">ทุก${catName()}</option>${Object.entries(catMap()).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
       <select id="fo" aria-label="ที่มา"><option value="">ทุกที่มา</option>${Object.entries(SOURCE).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
     </div>
     <div class="tbl-wrap" id="tlist"></div>`;
@@ -2098,8 +2118,8 @@ function signHTML(withTitles, review){
   const blank = "..............................................................";
   const rv = review ? `<div class="rev-note">ตรวจรับรองในระบบแล้ว (เดือน ${monthTH(review.period)}) โดย ${esc(review.reviewer_name || "-")} เมื่อ ${dtTH(review.reviewed_at)}</div>` : "";
   return `<div class="sign">
-    <div>ลงชื่อ ....................................................... ผู้จัดทำ<br>( ${S.rep.maker ? esc(S.rep.maker) : blank} )${withTitles ? "<br>" + esc(tMaker) : ""}<br>วันที่ ........./........./.............</div>
-    <div>ลงชื่อ ....................................................... ผู้ตรวจสอบ<br>( ${S.rep.checker ? esc(S.rep.checker) : blank} )${withTitles ? "<br>" + esc(tChecker) : ""}<br>วันที่ ........./........./.............${rv}</div>
+    <div>ลงชื่อ ....................................................... ผู้จัดทำ<br>( ${S.rep.maker ? esc(S.rep.maker) : blank} )${withTitles ? "<br>ตำแหน่ง " + esc(tMaker) : ""}<br>วันที่ ........./........./.............</div>
+    <div>ลงชื่อ ....................................................... ผู้ตรวจสอบ<br>( ${S.rep.checker ? esc(S.rep.checker) : blank} )${withTitles ? "<br>ตำแหน่ง " + esc(tChecker) : ""}<br>วันที่ ........./........./.............${rv}</div>
   </div>`;
 }
 function pageHTML(model, no, total, rowsHTML, withSummary, withSign, printedAt){
@@ -2218,7 +2238,7 @@ async function exportUnitReportXlsx(updates){
         notes[t.id] ? notes[t.id].note : "", notes[t.id] ? dTH(notes[t.id].created_at) : ""]),
       [],[],["ลงชื่อ ........................................ ผู้จัดทำ","","","","","","","","ลงชื่อ ........................................ ผู้ตรวจสอบ"],
       [`( ${S.rep.maker || "........................................"} )`,"","","","","","","",`( ${S.rep.checker || "........................................"} )`],
-      [signTitles()[0],"","","","","","","",signTitles()[1]],["วันที่ ......../......../........","","","","","","","","วันที่ ......../......../........"],
+      ["ตำแหน่ง " + signTitles()[0],"","","","","","","","ตำแหน่ง " + signTitles()[1]],["วันที่ ......../......../........","","","","","","","","วันที่ ......../......../........"],
       [],["ดึงรายงานโดย " + pullerLabel() + " เมื่อ " + dtTH(new Date().toISOString())]];
     const wb = X.utils.book_new();
     X.utils.book_append_sheet(wb, sheetFromRows(X, rows, [7,11,40,22,30,14,18,11,13,13,15,14,15,10,11,40,14], [0,1,2,3].map(r => ({s:{r, c:0}, e:{r, c:16}}))), "รายงาน");
@@ -2340,13 +2360,14 @@ async function deleteUnitFlow(u){
   };
 }
 async function admUsers(){
-  const ps = await db.profiles();
+  const DO = Object.keys(HQ_DEPT), dRank = p => p.hq_dept ? DO.indexOf(p.hq_dept) : 99, pRank = p => { const i = HQ_POSITIONS.indexOf(p.position || ""); return i < 0 ? 999 : i; };
+  const ps = (await db.profiles()).sort((x, y) => dRank(x) - dRank(y) || pRank(x) - pRank(y) || (x.unit_id ? (unitOf(x.unit_id) || {}).code || "" : "").localeCompare(y.unit_id ? (unitOf(y.unit_id) || {}).code || "" : "") || (x.display_name || x.email).localeCompare(y.display_name || y.email, "th"));
   const deptCnt = k => ps.filter(p => (p.hq_dept || "") === k).length;
   $("#adm").innerHTML = `<div class="stack"><div class="deptbar"><label class="f" style="flex-direction:row;align-items:center;gap:8px"><span>แสดงฝ่าย</span>
       <select id="pDeptFilter" style="width:auto"><option value="*">ทุกบัญชี (${ps.length})</option>${Object.entries(HQ_DEPT).map(([k, v]) => `<option value="${k}">${esc(v)} (${deptCnt(k)})</option>`).join("")}<option value="">ไม่ระบุฝ่าย (${deptCnt("")})</option></select></label>
       <span class="hint" id="pDeptNames"></span></div>
     <div class="tbl-wrap"><table class="t"><thead><tr><th>ชื่อผู้ใช้ (เข้าระบบ)</th><th>ชื่อที่แสดง</th><th>บทบาท</th><th>หน่วยงาน</th><th>Executive Meeting</th><th>ฝ่าย / ตำแหน่ง</th><th>สถานะ</th><th></th></tr></thead><tbody>
-    ${ps.map(p => `<tr data-dept="${esc(p.hq_dept || "")}"><td>${isUsername(p.email) ? `<span class="role-chip">User ID</span> ` : ""}${esc(loginLabel(p.email))}${p.must_change_password ? `<span class="ref">รอผู้ใช้ตั้งรหัสผ่านใหม่</span>` : ""}</td>
+    ${ps.map((p, i) => (i === 0 || (ps[i - 1].hq_dept || "") !== (p.hq_dept || "") ? `<tr class="grp-row" data-dept="${esc(p.hq_dept || "")}"><td colspan="8">${esc(p.hq_dept ? deptName(p.hq_dept) : "บัญชีหน่วยงาน / ไม่ระบุฝ่าย")}</td></tr>` : "") + `<tr data-dept="${esc(p.hq_dept || "")}"><td>${isUsername(p.email) ? `<span class="role-chip">User ID</span> ` : ""}${esc(loginLabel(p.email))}${p.must_change_password ? `<span class="ref">รอผู้ใช้ตั้งรหัสผ่านใหม่</span>` : ""}</td>
       <td>${esc(p.display_name || "–")}</td><td class="nowrap">${esc(roleName(p.role))}</td><td>${p.unit_id ? esc(unitOf(p.unit_id)?.code || "?") : "–"}</td>
       <td class="nowrap">${(lv => EXEC_PILL[lv] ? `<span class="pill ${EXEC_PILL[lv][1]}">${EXEC_PILL[lv][0]}</span>` : "–")(p.role === "hq_admin" ? "editor" : (p.exec_access && p.exec_access !== "none") ? p.exec_access : (roleOf(p.role) || {}).scope === "exec" ? "member" : "none")}</td>
       <td>${p.hq_dept ? esc(deptName(p.hq_dept)) : "–"}${p.position ? `<span class="ref">${esc(p.position)}</span>` : ""}</td>
@@ -2461,37 +2482,50 @@ function resetPasswordDialog(p){
 async function admOps(){
   const [ps, as] = await Promise.all([db.profiles(), db.assignments()]);
   const scOf = p => (roleOf(p.role) || {}).scope, nm = p => p.display_name || loginLabel(p.email);
-  const ops = ps.filter(p => ["assigned","exec"].includes(scOf(p))).sort((x, y) => scOf(x).localeCompare(scOf(y)) || nm(x).localeCompare(nm(y), "th"));
+  const POS_ORDER = HQ_POSITIONS, posRank = p => { const i = POS_ORDER.indexOf(p.position || ""); return i < 0 ? 999 : i; };
+  const ops = ps.filter(p => ["assigned","exec"].includes(scOf(p)));
   if (!ops.length){ $("#adm").innerHTML = `<div class="empty">ยังไม่มีผู้ใช้ที่มอบหมายหน่วยงานได้ · เพิ่มได้ที่แท็บ “ผู้ใช้งาน” (บทบาท “ผู้จัดการฝ่ายปฏิบัติการ” หรือ “สำนักงานใหญ่ · Executive Meeting”)</div>`; return; }
   const nameOf = id => { const p = ps.find(x => x.user_id === id); return p ? nm(p) : "?"; };
-  let cur = S._opsSel && ops.some(o => o.user_id === S._opsSel) ? S._opsSel : ops[0].user_id;
-  const GROUPS = [["condo", "อาคารชุด"], ["village", "หมู่บ้านจัดสรร"], ["other", "อื่น ๆ"]];
+  const nAssigned = id => as.filter(a => a.ops_user_id === id).length;
+  // จัดกลุ่มตามฝ่าย (เรียงตามลำดับฝ่าย แล้วตามตำแหน่ง แล้วตามชื่อ)
+  const groups = [...Object.keys(HQ_DEPT), ""].map(k => ({k, label:k ? HQ_DEPT[k] : "ไม่ระบุฝ่าย", users:ops.filter(o => (o.hq_dept || "") === k)
+    .sort((x, y) => posRank(x) - posRank(y) || nm(x).localeCompare(nm(y), "th"))})).filter(g => g.users.length);
+  let cur = S._opsSel && ops.some(o => o.user_id === S._opsSel) ? S._opsSel : groups[0].users[0].user_id, uq = "";
+  const GROUPS = [["condo", "คอนโดอาคารชุด"], ["village", "หมู่บ้านจัดสรร"], ["other", "อื่น ๆ"]];
+  const sideHTML = () => groups.map(g => { const us = g.users.filter(o => !uq || (nm(o) + " " + (o.position || "") + " " + o.email).toLowerCase().includes(uq));
+      return us.length ? `<div class="grp">${esc(g.label)}</div>` + us.map(o => `<button type="button" data-ou="${esc(o.user_id)}" aria-current="${o.user_id === cur}"><span>${esc(nm(o))}${o.active ? "" : " (ระงับ)"}<small>${esc(o.position || roleName(o.role))}</small></span><span class="badge" title="หน่วยงานที่ติดตาม">${nAssigned(o.user_id)}</span></button>`).join("") : ""; }).join("")
+    || `<div class="hint" style="padding:8px">ไม่พบรายชื่อ</div>`;
   const draw = () => {
     const me = ps.find(p => p.user_id === cur), sc = scOf(me), mine = as.filter(a => a.ops_user_id === cur).map(a => a.unit_id);
     const lv = me.role === "hq_admin" ? "editor" : (me.exec_access && me.exec_access !== "none") ? me.exec_access : sc === "exec" ? "member" : "none";
     const allow = sc === "exec" ? ["member","editor","viewer"] : ["none","member","editor","viewer"];
-    const optUser = o => `<option value="${esc(o.user_id)}" ${o.user_id === cur ? "selected" : ""}>${esc(nm(o))}${o.hq_dept ? " · " + esc(deptName(o.hq_dept)) : ""}${o.active ? "" : " (ระงับ)"}</option>`;
     const grpHTML = ([k, label]) => { const us = S.units.filter(u => u.kind === k); if (!us.length) return "";
-      return `<fieldset class="ogrp" data-g="${k}"><legend>${label} (${us.length}) <label><input type="checkbox" data-all="${k}"> เลือกทั้งหมด</label></legend><div class="checks">${us.map(u => { const others = as.filter(a => a.unit_id === u.id && a.ops_user_id !== cur).map(a => nameOf(a.ops_user_id));
-        return `<label><input type="checkbox" data-u="${k}" value="${u.id}" ${mine.includes(u.id) ? "checked" : ""}><span><b>${esc(u.code)}</b> ${esc(u.name)}${others.length ? `<small>ดูแลร่วมกับ: ${esc(others.join(", "))}</small>` : ""}</span></label>`; }).join("")}</div></fieldset>`; };
-    $("#adm").innerHTML = `<div class="panel"><div class="grid2" style="margin-bottom:14px"><label class="f"><span>ผู้ใช้</span><select id="oSel">
-        <optgroup label="ผู้จัดการฝ่ายปฏิบัติการ (เฉพาะหน่วยงานที่มอบหมาย)">${ops.filter(o => scOf(o) === "assigned").map(optUser).join("")}</optgroup>
-        <optgroup label="บุคลากรสำนักงานใหญ่ (Executive Meeting)">${ops.filter(o => scOf(o) === "exec").map(optUser).join("")}</optgroup></select></label>
-      <div class="hint" style="align-self:end">กำหนดสิทธิ์ Executive Meeting และเลือกหน่วยงานที่ผู้ใช้นี้ติดตาม แล้วกดบันทึก · สิทธิ์มีผลทันที</div></div>
-      ${S.hqUnit ? `<fieldset class="ogrp exec"><legend>Executive Meeting (สำนักงานใหญ่)</legend><div class="grid2">
-        <label class="f span2"><span>สิทธิ์</span><select id="oExec">${allow.map(k => `<option value="${k}" ${k === lv ? "selected" : ""}>${esc(EXEC_LEVEL[k])}</option>`).join("")}</select></label>
-        <label class="f"><span>ฝ่าย</span><select id="oDept"><option value="">— ไม่ระบุฝ่าย —</option>${opts(HQ_DEPT, me.hq_dept || "")}</select></label>
-        <label class="f"><span>ตำแหน่ง (แสดงในรายงาน)</span><input id="oPos" type="text" maxlength="150" list="oPosList" value="${esc(me.position || "")}"><datalist id="oPosList">${HQ_POSITIONS.map(x => `<option value="${esc(x)}">`).join("")}</datalist></label></div></fieldset>` : ""}
-      <p class="hint" style="margin:0 0 8px">ติดตามหน่วยงาน (นิติบุคคล)${sc === "exec" ? ` · บัญชีสำนักงานใหญ่จะเห็นพื้นที่ “หน่วยงาน (นิติบุคคล)” เพิ่มเมื่อเลือกอย่างน้อย 1 แห่ง · สิทธิ์ในหน่วยงานเป็นไปตามบทบาท “${esc(roleName(me.role))}” (ตั้งค่าได้ที่แท็บบทบาทและสิทธิ์)` : ""}</p>
-      ${GROUPS.map(grpHTML).join("")}
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px"><span class="hint" id="oCnt" style="margin-right:auto;align-self:center"></span><button class="btn primary" id="oSave">บันทึกสิทธิ์และการมอบหมาย</button></div></div>`;
+      return `<fieldset class="ogrp" data-g="${k}"><legend>${label} (${us.length}) <label><input type="checkbox" data-all="${k}"> เลือกทั้งหมด</label></legend><div class="checks compact">${us.map(u => { const others = as.filter(a => a.unit_id === u.id && a.ops_user_id !== cur).map(a => nameOf(a.ops_user_id));
+        return `<label data-q="${esc((u.code + " " + u.name).toLowerCase())}" title="${esc(u.name)}${others.length ? " · ดูแลร่วมกับ: " + esc(others.join(", ")) : ""}"><input type="checkbox" data-u="${k}" value="${u.id}" ${mine.includes(u.id) ? "checked" : ""}><span><b>${esc(u.code)}</b> ${esc(u.name)}${others.length ? `<small>ร่วมกับ ${esc(others.join(", "))}</small>` : ""}</span></label>`; }).join("")}</div></fieldset>`; };
+    $("#adm").innerHTML = `<div class="olay">
+      <aside class="panel oside"><input type="search" id="oFind" placeholder="ค้นหาชื่อ / ตำแหน่ง" value="${esc(uq)}" aria-label="ค้นหาผู้ใช้"><div class="olist" id="oList">${sideHTML()}</div></aside>
+      <div class="panel">
+        <div class="ohead"><div><h2>${esc(nm(me))}</h2><div class="hint">${esc(me.hq_dept ? deptName(me.hq_dept) : "ไม่ระบุฝ่าย")}${me.position ? " · " + esc(me.position) : ""} · ${esc(roleName(me.role))}</div></div>
+          <button class="btn primary" id="oSave">บันทึกสิทธิ์และการมอบหมาย</button></div>
+        ${S.hqUnit ? `<fieldset class="ogrp exec"><legend>Executive Meeting (สำนักงานใหญ่)</legend><div class="grid2">
+          <label class="f span2"><span>สิทธิ์</span><select id="oExec">${allow.map(k => `<option value="${k}" ${k === lv ? "selected" : ""}>${esc(EXEC_LEVEL[k])}</option>`).join("")}</select></label>
+          <label class="f"><span>ฝ่าย</span><select id="oDept"><option value="">— ไม่ระบุฝ่าย —</option>${opts(HQ_DEPT, me.hq_dept || "")}</select></label>
+          <label class="f"><span>ตำแหน่ง (แสดงในรายงาน)</span><input id="oPos" type="text" maxlength="150" list="oPosList" value="${esc(me.position || "")}"><datalist id="oPosList">${HQ_POSITIONS.map(x => `<option value="${esc(x)}">`).join("")}</datalist></label></div></fieldset>` : ""}
+        <div class="deptbar"><b>หน่วยงานที่ติดตาม</b><input type="search" id="oUFind" placeholder="ค้นหารหัส / ชื่อหน่วยงาน" style="max-width:260px" aria-label="ค้นหาหน่วยงาน"><span class="hint" id="oCnt"></span></div>
+        ${sc === "exec" ? `<p class="hint" style="margin:0 0 8px">เมื่อเลือกอย่างน้อย 1 แห่ง ผู้ใช้จะเห็นพื้นที่ “หน่วยงาน (นิติบุคคล)” เพิ่ม · สิทธิ์ในหน่วยงานเป็นไปตามบทบาท “${esc(roleName(me.role))}” (ตั้งค่าได้ที่แท็บบทบาทและสิทธิ์)</p>` : ""}
+        ${GROUPS.map(grpHTML).join("")}
+      </div></div>`;
     const syncAll = () => GROUPS.forEach(([k]) => { const all = $(`[data-all="${k}"]`); if (!all) return; const cs = $$(`[data-u="${k}"]`); all.checked = cs.length && cs.every(c => c.checked); all.indeterminate = !all.checked && cs.some(c => c.checked); });
     const cnt = () => { const by = GROUPS.map(([k, l]) => [l, $$(`[data-u="${k}"]:checked`).length]).filter(([, n]) => n);
       $("#oCnt").textContent = `เลือกแล้ว ${$$("[data-u]:checked").length} หน่วยงาน` + (by.length ? " (" + by.map(([l, n]) => `${l} ${n}`).join(" · ") + ")" : ""); syncAll(); };
     cnt();
     $$("[data-u]").forEach(c => c.onchange = cnt);
-    $$("[data-all]").forEach(a => a.onchange = () => { $$(`[data-u="${a.dataset.all}"]`).forEach(c => c.checked = a.checked); cnt(); });
-    $("#oSel").onchange = e => { cur = S._opsSel = e.target.value; draw(); };
+    $$("[data-all]").forEach(a => a.onchange = () => { $$(`[data-u="${a.dataset.all}"]`).forEach(c => { if (!c.closest("label").hidden) c.checked = a.checked; }); cnt(); });
+    $("#oUFind").oninput = e => { const t = e.target.value.trim().toLowerCase(); $$(".checks.compact label").forEach(l => l.hidden = !!t && !l.dataset.q.includes(t)); };
+    const bindList = () => $$("[data-ou]").forEach(b => b.onclick = () => { cur = S._opsSel = b.dataset.ou; draw(); });
+    bindList();
+    $("#oFind").oninput = e => { uq = e.target.value.trim().toLowerCase(); $("#oList").innerHTML = sideHTML(); bindList(); };
+    { const c = $('[data-ou][aria-current="true"]'); if (c) c.scrollIntoView({block:"nearest"}); }
     $("#oSave").onclick = async () => {
       const ex = $("#oExec") ? $("#oExec").value : lv, dept = $("#oDept") ? $("#oDept").value : me.hq_dept || "", pos = $("#oPos") ? $("#oPos").value.trim() : me.position || "";
       if (ex === "member" && !dept) return toast("สมาชิกฝ่าย (Executive Meeting) ต้องเลือกฝ่าย", true);
@@ -2499,7 +2533,7 @@ async function admOps(){
         if (ex !== lv || dept !== (me.hq_dept || "") || pos !== (me.position || ""))
           await db.upsertProfile({email:me.email, display_name:me.display_name, role:me.role, unit_id:me.unit_id, active:me.active, exec_access:ex, hq_dept:dept, position:pos});
         await db.setAssignments(cur, $$("[data-u]:checked").map(c => c.value));
-        toast("บันทึกสิทธิ์และการมอบหมายแล้ว"); S._opsSel = cur; renderAdmin(); } catch (ex2){ toast(thaiError(ex2), true); } };
+        toast("บันทึกสิทธิ์และการมอบหมายของ " + nm(me) + " แล้ว"); S._opsSel = cur; renderAdmin(); } catch (ex2){ toast(thaiError(ex2), true); } };
   };
   draw();
 }
