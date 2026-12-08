@@ -663,7 +663,15 @@ class SupaDB {
     await loadScript(SUPABASE_JS);
     this.sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
   }
-  ok({data, error}){ if (error) throw error; return data; }
+  ok({data, error}){ if (error){ if (error.code === "42501") this.lostSession(); throw error; } return data; }
+  /* V.09.9 ถ้าเซสชันหลุด (คำขอถูกส่งแบบไม่ได้เข้าสู่ระบบ) ให้แจ้งและพากลับหน้าเข้าสู่ระบบ แทนการบันทึกไม่ผ่านแบบเงียบ ๆ */
+  async lostSession(){
+    if (this._lost) return; this._lost = true;
+    try { const s = (await this.sb.auth.getSession()).data.session; if (s){ this._lost = false; return; } } catch (_){}
+    S.me = null; document.body.classList.remove("present");
+    renderLogin("เซสชันหมดอายุหรือถูกออกจากระบบจากอุปกรณ์อื่น กรุณาเข้าสู่ระบบอีกครั้ง (ข้อมูลที่ยังไม่บันทึกต้องกรอกใหม่)");
+    setTimeout(() => { this._lost = false; }, 3000);
+  }
   async session(){ return this.ok(await this.sb.auth.getSession()).session; }
   async signIn(login, password){ this.ok(await this.sb.auth.signInWithPassword({email: toLoginEmail(login), password})); }
   async passwordChanged(){ this.ok(await this.sb.rpc("password_changed")); }
@@ -682,7 +690,7 @@ class SupaDB {
   async createAccount(a){ return this.adminUsers({action:"create", ...a}); }
   async resetPassword(userId, password){ return this.adminUsers({action:"reset_password", user_id:userId, password}); }
   async deleteAccount(userId){ return this.adminUsers({action:"delete_user", user_id:userId}); }
-  async signOut(){ await this.sb.auth.signOut(); }
+  async signOut(){ await this.sb.auth.signOut({scope:"local"}); }   /* V.09.9 ออกจากระบบเฉพาะเครื่องนี้ ไม่ตัดเซสชันบนอุปกรณ์อื่น */
   async sendResetLink(email){ this.ok(await this.sb.auth.resetPasswordForEmail(String(email).trim().toLowerCase(), {redirectTo: location.href.split("#")[0].split("?")[0]})); }
   async changePassword(pw){ this.ok(await this.sb.auth.updateUser({password: pw})); }
   async me(){
