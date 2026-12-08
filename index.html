@@ -567,9 +567,9 @@ const UNIT_SOURCE = {...SOURCE}, UNIT_CATEGORY = {...CATEGORY};
 const EXEC_SOURCE = { exec_meeting:"มติที่ประชุม Executive Meeting", ceo_order:"ข้อสั่งการ CEO", hq_kpi:"KPI / โครงการสำนักงานใหญ่", other:"อื่น ๆ" };
 /* V.09 ฝ่ายของสำนักงานใหญ่ (ตาม MJ HQ Manpower 2570) */
 const EXEC_CATEGORY = { hq_all:"ทุกฝ่าย / ร่วมกัน", hq_ceo:"CEO · ประธานเจ้าหน้าที่บริหาร", hq_pmo:"PMO · สำนักงานบริหารโครงการ", hq_om:"บริหารทรัพย์สิน · PFM / AM",
-  hq_eng:"EMG · ฝ่ายวิศวกรรม", hq_fin:"FIN · ฝ่ายการเงินอาคารชุด", hq_fina:"FIN · ฝ่ายบัญชีอาคารชุด", hq_acc:"ACC · ฝ่ายบัญชี / บริหารองค์กรส่วนกลาง",
+  hq_eng:"ENG · ฝ่ายวิศวกรรม", hq_fin:"FIN · ฝ่ายการเงินอาคารชุด", hq_fina:"FIN · ฝ่ายบัญชีอาคารชุด", hq_acc:"ACC · ฝ่ายบัญชี / บริหารองค์กรส่วนกลาง",
   hq_hr:"HR · ฝ่ายทรัพยากรบุคคล", hq_bd:"BD · ฝ่ายพัฒนาธุรกิจและการตลาด", hq_it:"IT · ฝ่ายเทคโนโลยีและดิจิทัล", hq_mjs:"MJS · MJS Engineering and Technology (บริการวิศวกรรมและเทคโนโลยีอาคาร)", hq_mjso:"MJSO · MJ Property Solution Co.,Ltd. (นายหน้าและที่ปรึกษาอสังหาริมทรัพย์)" };
-const HQ_SHORT = { hq_ceo:"CEO", hq_pmo:"PMO", hq_om:"PFM/AM", hq_eng:"EMG", hq_fin:"FIN การเงิน", hq_fina:"FIN บัญชี", hq_acc:"ACC", hq_hr:"HR", hq_bd:"BD", hq_it:"IT", hq_mjs:"MJS", hq_mjso:"MJSO" };
+const HQ_SHORT = { hq_ceo:"CEO", hq_pmo:"PMO", hq_om:"PFM/AM", hq_eng:"ENG", hq_fin:"FIN การเงิน", hq_fina:"FIN บัญชี", hq_acc:"ACC", hq_hr:"HR", hq_bd:"BD", hq_it:"IT", hq_mjs:"MJS", hq_mjso:"MJSO" };
 const HQ_DEPT = Object.fromEntries(Object.entries(EXEC_CATEGORY).filter(([k]) => k !== "hq_all"));
 const HQ_POSITIONS = ["CEO","PMO & Data Analyst","PFM (ผู้จัดการกลุ่มโครงการ)","AM (ผู้จัดการพื้นที่) · โซน HO กรุงเทพฯ","AM (ผู้จัดการพื้นที่) · โซน HB ภูเก็ต","เลขานุการฝ่าย PFM / AM","Engineering Manager","Asst. Engineering Manager",
   "Asset & Capex Engineer","Finance & Account Manager","Senior Accountant","Accountant","Senior Finance","HR Manager","HRM Officer (Payroll/Welfare)","Recruitment Officer",
