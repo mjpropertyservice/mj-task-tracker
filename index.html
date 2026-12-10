@@ -230,6 +230,13 @@ table.bulk .rm{border:0;background:none;color:var(--muted);font-size:1.2rem;curs
 .toast{background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;box-shadow:var(--shadow);font-size:.9rem;max-width:100%}
 .toast.bad{background:var(--bad);color:var(--surface)}
 
+/* V.10 เอกสารแนบ */
+.flist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.flist li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ficon{flex:0 0 auto;min-width:34px;height:26px;border-radius:6px;background:#eef2f7;color:#14233F;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+.fmeta{flex:1 1 200px;display:flex;flex-direction:column;min-width:0}
+.fmeta .linkbtn{background:none;border:0;padding:0;text-align:left;color:var(--accent,#1f5f3a);text-decoration:underline;cursor:pointer;font:inherit;word-break:break-all}
+.nlist .when.tag-over{color:#b42318!important;font-weight:700}
 /* notifications */
 .bell{position:relative}
 .badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--bad);color:var(--surface);font-size:.72rem;font-weight:700;font-variant-numeric:tabular-nums}
@@ -619,6 +626,20 @@ function genPassword(){
   return Array.from(a, x => c[x % c.length]).join("");
 }
 const daysLeft = d => Math.round((new Date(d + "T00:00:00") - new Date(today() + "T00:00:00")) / 86400000);
+/* V.10 ไฟล์แนบที่รองรับ: Word, Excel, PDF, รูป JPG/PNG · ไม่เกิน 10 MB */
+const FILE_TYPES = { pdf:"application/pdf", jpg:"image/jpeg", jpeg:"image/jpeg", png:"image/png",
+  doc:"application/msword", docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xls:"application/vnd.ms-excel", xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
+const FILE_MAX = 10 * 1024 * 1024;
+function fileKind(file){
+  const ext = (String(file.name).split(".").pop() || "").toLowerCase();
+  if (!FILE_TYPES[ext]) throw new Error("รองรับเฉพาะไฟล์ Word, Excel, PDF และรูป JPG / PNG");
+  if (file.size > FILE_MAX) throw new Error("ไฟล์ " + file.name + " ใหญ่เกิน 10 MB");
+  if (!file.size) throw new Error("ไฟล์ " + file.name + " ว่างเปล่า");
+  return {ext: ext === "jpeg" ? "jpg" : ext, mime: FILE_TYPES[ext]};
+}
+const fileIcon = f => /pdf/.test(f.mime) ? "PDF" : /image/.test(f.mime) ? "รูป" : /word|msword/.test(f.mime) ? "W" : "X";
+const fileSize = n => n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
 const leftText = d => { const n = daysLeft(d); return n < 0 ? "เกินกำหนด " + (-n) + " วัน" : n === 0 ? "ครบกำหนดวันนี้" : "อีก " + n + " วัน"; };
 
 function loadScript(src){
@@ -720,6 +741,18 @@ class SupaDB {
   async updateTask(id, patch){ return this.ok(await this.sb.from("tasks").update(patch).eq("id", id).select().single()); }
   async deleteTask(id){ this.ok(await this.sb.from("tasks").delete().eq("id", id)); }
   async addUpdate(row){ this.ok(await this.sb.from("task_updates").insert(row)); }
+  /* V.10 เอกสารแนบ Executive Meeting (Supabase Storage แบบไม่เปิดสาธารณะ) */
+  async files(taskId){ return this.ok(await this.sb.from("task_files").select("*").eq("task_id", taskId).order("created_at", {ascending:true})); }
+  async uploadFile(t, file){
+    const k = fileKind(file); const path = `${t.id}/${(crypto.randomUUID ? crypto.randomUUID() : uid())}.${k.ext}`;
+    const up = await this.sb.storage.from("task-files").upload(path, file, {contentType:k.mime, upsert:false});
+    if (up.error) throw up.error;
+    const ins = await this.sb.from("task_files").insert({task_id:t.id, unit_id:t.unit_id, path, file_name:file.name.slice(0, 200), mime:k.mime, size:file.size});
+    if (ins.error){ await this.sb.storage.from("task-files").remove([path]); throw ins.error; }
+  }
+  async fileUrl(f, download){ const r = await this.sb.storage.from("task-files").createSignedUrl(f.path, 300, download ? {download:f.file_name} : undefined); if (r.error) throw r.error; return r.data.signedUrl; }
+  async deleteFile(f){ const r = await this.sb.storage.from("task-files").remove([f.path]); if (r.error) throw r.error; this.ok(await this.sb.from("task_files").delete().eq("id", f.id)); }
+  async sendWelcome(userId, password){ return this.adminUsers({action:"send_welcome", user_id:userId, password}); }
   async reviewers(unitId){ return (this.ok(await this.sb.rpc("unit_reviewers", {p_unit_id: unitId})) || []).map(r => r.display_name); }
   /* ผู้ดูแลระบบ */
   async saveUnit(u){
@@ -1000,8 +1033,10 @@ class DemoDB {
   async notifications(){
     this.N = this.N || []; this.NR = this.NR || new Set(); const ids = this.notifyUnits(), T = today(), lim = addDays(T, this.NS.due_days);
     this.T.filter(t => ids.includes(t.unit_id) && isOpen(t) && t.due_date && t.due_date >= T && t.due_date <= lim).forEach(t => {
-      if (!this.N.some(n => n.task_id === t.id && n.due_date === t.due_date)) this.N.push({id:uid(), task_id:t.id, unit_id:t.unit_id, due_date:t.due_date, created_at:new Date().toISOString()}); });
-    return this.N.filter(n => ids.includes(n.unit_id) && (this.T.find(t => t.id === n.task_id) || {}).due_date === n.due_date)
+      if (!this.N.some(n => n.task_id === t.id && n.due_date === t.due_date && n.kind !== "overdue")) this.N.push({id:uid(), kind:"due_soon", task_id:t.id, unit_id:t.unit_id, due_date:t.due_date, created_at:new Date().toISOString()}); });
+    this.T.filter(t => ids.includes(t.unit_id) && (this.U.find(u => u.id === t.unit_id) || {}).kind === "hq" && isOpen(t) && t.due_date && t.due_date < T).forEach(t => {
+      if (!this.N.some(n => n.task_id === t.id && n.due_date === t.due_date && n.kind === "overdue")) this.N.push({id:uid(), kind:"overdue", task_id:t.id, unit_id:t.unit_id, due_date:t.due_date, created_at:new Date().toISOString()}); });
+    return this.N.filter(n => ids.includes(n.unit_id) && (this.T.find(t => t.id === n.task_id) || {}).due_date === n.due_date && this.seeTask(this.T.find(t => t.id === n.task_id)))
       .map(n => ({...n, is_read:this.NR.has(n.id + "|" + this.user)})).sort((a, b) => b.created_at.localeCompare(a.created_at)); }
   async markRead(ids){ const ok = this.notifyUnits(); (this.N || []).filter(n => ids.includes(n.id) && ok.includes(n.unit_id)).forEach(n => this.NR.add(n.id + "|" + this.user)); }
   async passwordChanged(){ const m = this.me_(); if (m) m.must_change_password = false; }
@@ -1079,6 +1114,16 @@ class DemoDB {
     return this.clone(t);
   }
   async deleteTask(id){ const t = this.T.find(x => x.id === id); if (!t || !this.permUnits("delete").includes(t.unit_id)) throw new Error("ไม่มีสิทธิ์ลบงานนี้"); this.T = this.T.filter(t => t.id !== id); this.L = this.L.filter(l => l.task_id !== id); }
+  async files(taskId){ const t = this.T.find(x => x.id === taskId); if (!t || !this.readable().includes(t.unit_id) || !this.seeTask(t)) return []; return (this.F || []).filter(f => f.task_id === taskId).map(f => ({...f})); }
+  async uploadFile(t0, file){
+    const t = this.T.find(x => x.id === t0.id), u = t && this.U.find(x => x.id === t.unit_id);
+    if (!t || !u || u.kind !== "hq" || !this.permUnits("progress").includes(t.unit_id) || !this.canWriteCat(t)) throw new Error("ไม่มีสิทธิ์ดำเนินการนี้");
+    const k = fileKind(file), m = this.me_(); this.F = this.F || [];
+    this.F.push({id:uid(), task_id:t.id, unit_id:t.unit_id, path:t.id + "/" + uid() + "." + k.ext, file_name:file.name, mime:k.mime, size:file.size, created_by:this.user, created_by_name:m.display_name || m.email, created_at:new Date().toISOString(), _url:URL.createObjectURL(file)});
+  }
+  async fileUrl(f){ const x = (this.F || []).find(y => y.id === f.id); if (!x) throw new Error("ไม่พบไฟล์"); return x._url; }
+  async deleteFile(f){ const m = this.me_(), x = (this.F || []).find(y => y.id === f.id); if (!x) return; if (x.created_by !== this.user && m.role !== "hq_admin") throw new Error("ไม่มีสิทธิ์ดำเนินการนี้"); this.F = this.F.filter(y => y.id !== f.id); }
+  async sendWelcome(){ this.admin(); return {ok:true, demo:true}; }
   async addUpdate(row){
     const t = this.T.find(x => x.id === row.task_id);
     if (!t || !this.permUnits("progress").includes(t.unit_id) || !this.canWriteCat(t)) throw new Error("ไม่มีสิทธิ์ดำเนินการนี้");
@@ -2011,6 +2056,9 @@ async function openTask(id){
           <label class="f"><span>งบใช้จริงสะสม (บาท)</span><input id="ufBA" type="number" min="0" step="0.01" placeholder="${t.budget_actual ?? ""}"></label>
         </div><div class="err" id="ufErr" role="alert"></div>
         <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn primary" id="ufSave">บันทึกความคืบหน้า</button></div></form>` : ""}
+      ${isHqUnit(t.unit_id) ? `<div class="boxed" id="fbox"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0;flex:1">เอกสารแนบ</h3>
+        ${wp ? `<label class="btn sm" for="fIn">+ แนบไฟล์</label><input id="fIn" type="file" multiple hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png">` : ""}</div>
+        <ul class="flist" id="flist"><li class="hint">กำลังโหลด…</li></ul>${wp ? `<div class="hint" style="margin-top:6px">Word, Excel, PDF, รูป JPG / PNG · ไฟล์ละไม่เกิน 10 MB · ผู้ที่เห็นงานนี้เปิดไฟล์ได้</div>` : ""}<div class="err" id="fErr" role="alert"></div></div>` : ""}
       <div><h3 style="margin-bottom:10px">ประวัติการดำเนินงาน</h3><ul class="timeline" id="tl"><li><span></span><span class="hint">กำลังโหลด…</span></li></ul></div>
     </div>
     <div class="m-foot">${canDelete(t.unit_id) ? `<button class="btn danger" id="delTask" style="margin-right:auto">ลบงาน</button>` : ""}
@@ -2037,6 +2085,7 @@ async function openTask(id){
       } catch (ex){ err.textContent = thaiError(ex); $("#ufSave", m.el).disabled = false; }
     };
   }
+  if ($("#fbox", m.el)) loadFiles(t, m.el, wp);
   // โหลดประวัติหลังผูกปุ่มทั้งหมดแล้ว (เน็ตช้า/ไม่เสถียรจะได้ไม่ส่งฟอร์มแบบเดิมจนหน้าโหลดใหม่)
   try {
     const logs = await db.updates(id);
@@ -2045,6 +2094,37 @@ async function openTask(id){
       <div class="meta">${dtTH(l.created_at)} · ${esc(l.created_by_name || "")}${l.kind === "progress" && l.status_after ? " · " + esc(STATUS[l.status_after]?.label) : ""}${l.kind === "progress" && l.progress_after !== null && l.progress_after !== undefined ? " · " + l.progress_after + "%" : ""}${l.kind === "progress" && l.budget_actual_after !== null && l.budget_actual_after !== undefined ? " · ใช้จริง " + money(l.budget_actual_after) + " บาท" : ""}</div></div></li>`).join("")
       : `<li><span></span><span class="hint">ยังไม่มีประวัติ</span></li>`;
   } catch (ex){ $("#tl", m.el).innerHTML = `<li><span></span><span class="err">${esc(thaiError(ex))}</span></li>`; }
+}
+
+/* V.10 เอกสารแนบของงาน Executive Meeting */
+async function loadFiles(t, root, canAdd){
+  const list = $("#flist", root), err = $("#fErr", root); if (!list) return;
+  let files = [];
+  try { files = await db.files(t.id); } catch (ex){ list.innerHTML = `<li class="err">${esc(thaiError(ex))}</li>`; return; }
+  const meId = S.me && S.me.user_id;
+  list.innerHTML = files.length ? files.map(f => `<li><span class="ficon" aria-hidden="true">${fileIcon(f)}</span>
+      <span class="fmeta"><button type="button" class="linkbtn" data-fo="${f.id}">${esc(f.file_name)}</button><span class="hint">${fileSize(f.size)} · ${esc(f.created_by_name || "")} · ${dtTH(f.created_at)}</span></span>
+      <button type="button" class="btn sm" data-fd="${f.id}" title="ดาวน์โหลด">ดาวน์โหลด</button>
+      ${(f.created_by === meId || isAdmin()) ? `<button type="button" class="btn sm danger" data-fx="${f.id}" title="ลบไฟล์">ลบ</button>` : ""}</li>`).join("")
+    : `<li class="hint">ยังไม่มีเอกสารแนบ</li>`;
+  const find = id => files.find(f => f.id === id);
+  $$("[data-fo]", list).forEach(b => b.onclick = async () => { const w = window.open("", "_blank");
+    try { const url = await db.fileUrl(find(b.dataset.fo)); if (w) w.location = url; else location.href = url; } catch (ex){ if (w) w.close(); toast(thaiError(ex), true); } });
+  $$("[data-fd]", list).forEach(b => b.onclick = async () => {
+    try { const f = find(b.dataset.fd), url = await db.fileUrl(f, true); const a = document.createElement("a"); a.href = url; a.download = f.file_name; document.body.appendChild(a); a.click(); a.remove(); } catch (ex){ toast(thaiError(ex), true); } });
+  $$("[data-fx]", list).forEach(b => b.onclick = async () => { const f = find(b.dataset.fx);
+    const ok = await confirmBox({title:"ลบไฟล์แนบ?", body:`<p>ลบไฟล์ <b>${esc(f.file_name)}</b> ออกจากงานนี้</p>`, ok:"ลบไฟล์", danger:true}); if (!ok) return;
+    try { await db.deleteFile(f); toast("ลบไฟล์แล้ว"); loadFiles(t, root, canAdd); } catch (ex){ toast(thaiError(ex), true); } });
+  const inp = $("#fIn", root);
+  if (inp && canAdd && !inp._bound){ inp._bound = true; inp.onchange = async () => {
+    const picked = [...inp.files]; inp.value = ""; if (!picked.length) return; err.textContent = "";
+    try { picked.forEach(fileKind); } catch (ex){ err.textContent = ex.message; return; }
+    list.insertAdjacentHTML("beforeend", `<li class="hint" id="fUp">กำลังอัปโหลด ${picked.length} ไฟล์…</li>`);
+    let done = 0;
+    for (const f of picked){ try { await db.uploadFile(t, f); done++; } catch (ex){ err.textContent = f.name + ": " + thaiError(ex); } }
+    if (done) toast("แนบไฟล์แล้ว " + done + " ไฟล์");
+    loadFiles(t, root, canAdd);
+  }; }
 }
 
 /* =====================================================================
@@ -2541,7 +2621,12 @@ async function admUsers(){
         const login = raw;
         const made = await db.createAccount({login, password:pw, role:role_, unit_id, display_name, email_due, email_digest, notify_email:notify_email || null, exec_access, hq_dept:hq_dept || null, position:position || null});
         if (multi && made && made.user_id && pickedUnits().length) await db.setAssignments(made.user_id, pickedUnits());
-        await renderAdmin(); credentialsBox("สร้างบัญชีแล้ว", login, pw);
+        let note = "";
+        if (role_ === "committee" && made && made.user_id && /@/.test(login)){   // V.10 กรรมการผู้ว่าจ้าง: ส่งอีเมลต้อนรับ + คู่มือให้อัตโนมัติ
+          try { await db.sendWelcome(made.user_id, pw); note = "ส่งอีเมลต้อนรับพร้อมคู่มือกรรมการไปที่ " + login + " แล้ว"; }
+          catch (ex){ note = "สร้างบัญชีแล้ว แต่ส่งอีเมลต้อนรับไม่สำเร็จ (" + thaiError(ex) + ") กรุณาแจ้งรหัสผ่านให้ผู้ใช้เอง"; }
+        }
+        await renderAdmin(); credentialsBox("สร้างบัญชีแล้ว", login, pw); if (note) toast(note, /ไม่สำเร็จ/.test(note));
       } else {
         const email = mode === "edit" ? editRow.email : toLoginEmail(raw);
         await db.upsertProfile({email, display_name, role:role_, unit_id, active:$("#pActive").checked, email_due, email_digest, notify_email, exec_access, hq_dept, position});
@@ -2948,13 +3033,13 @@ function refreshAfterReview(){ if (S.view === "discipline") renderDiscipline(); 
 /* ---------- แจ้งเตือน ---------- */
 function openNotifs(){
   const list = S.notifs || [];
-  const m = modal(`<div class="m-head"><div><h2>แจ้งเตือนงานใกล้ครบกำหนด</h2><div class="hint">แจ้งครั้งเดียวเมื่องานที่ยังไม่แล้วเสร็จเหลือเวลาไม่เกิน ${dueDays()} วัน</div></div><button class="x" data-close aria-label="ปิด">×</button></div>
+  const m = modal(`<div class="m-head"><div><h2>แจ้งเตือนงานใกล้ครบกำหนด / เลยกำหนด</h2><div class="hint">แจ้งครั้งเดียวเมื่องานที่ยังไม่แล้วเสร็จเหลือเวลาไม่เกิน ${dueDays()} วัน${hasExec() ? " · งาน Executive Meeting ที่เลยกำหนดแจ้งเพิ่มอีก 1 ครั้ง" : ""}</div></div><button class="x" data-close aria-label="ปิด">×</button></div>
     <div class="m-body">${list.length ? `<ul class="nlist">${list.map(n => { const t = (S.allTasks || S.tasks).find(x => x.id === n.task_id); if (!t) return "";
       return `<li class="${n.is_read ? "read" : ""}"><button data-n="${n.id}" data-t="${t.id}"><span class="dotu" aria-hidden="true"></span>
         <span><span class="code">${esc(tcode(t))}${isAssigned() || isHqUnit(t.unit_id) ? " · " + esc(unitOf(t.unit_id)?.name) : ""}</span><br><span class="ttl">${esc(t.title)}</span>
         <span class="ref">กำหนดเสร็จ ${dTH(t.due_date, true)} · ${esc(t.owner_name || "ไม่ระบุผู้รับผิดชอบ")} · ${statusLabel(t)}</span></span>
-        <span class="when">${isOpen(t) ? leftText(t.due_date) : "ปิดงานแล้ว"}</span></button></li>`; }).join("")}</ul>`
-      : `<div class="empty">ไม่มีงานที่จะครบกำหนดภายใน ${dueDays()} วัน</div>`}</div>
+        <span class="when${n.kind === "overdue" && isOpen(t) ? " tag-over" : ""}">${isOpen(t) ? leftText(t.due_date) : "ปิดงานแล้ว"}</span></button></li>`; }).join("")}</ul>`
+      : `<div class="empty">ไม่มีงานที่จะครบกำหนดภายใน ${dueDays()} วัน${hasExec() ? " หรืองาน Executive Meeting ที่เลยกำหนด" : ""}</div>`}</div>
     <div class="m-foot">${unreadCount() ? `<button class="btn" id="readAll">ทำเครื่องหมายว่าอ่านแล้วทั้งหมด</button>` : ""}<button class="btn" data-close>ปิด</button></div>`, "sm");
   $$("[data-n]", m.el).forEach(b => b.onclick = async () => {
     try { await db.markRead([b.dataset.n]); await loadNotifs(); } catch (_){}
