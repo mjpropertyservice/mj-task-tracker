@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JyEUs1n0AlwGxqpVVLjJQYimu33Wcbo4x5F8J1JP13s='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://lfewevxsfonajvmlngqb.supabase.co wss://lfewevxsfonajvmlngqb.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LByqaePrj0SILwqFHxfMofW1hk7CsPI4J/YPoQ9LhXU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://lfewevxsfonajvmlngqb.supabase.co wss://lfewevxsfonajvmlngqb.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MJ TRACK</title>
@@ -1749,6 +1749,7 @@ function renderDashboard(){
   $$("[data-unit]").forEach(r => r.onclick = () => { S.scope = r.dataset.unit; renderDashboard(); window.scrollTo(0, 0); });
   if (isSingle()) fillLatestNotes(S.scope);
   if (isSingle() && !inExec()) disciplineStrip(S.scope);
+  else if (!inExec()) reviewDueStrip();
 }
 /* งานที่ยังไม่แล้วเสร็จ: ที่มา/อ้างอิง · กำหนดเสร็จ · ความคืบหน้า · บันทึกล่าสุดจากประวัติ */
 function openTasksPanel(list){
@@ -2993,6 +2994,18 @@ const pendingPeriods = d => [d.cur_reviewed_by ? null : d.cur_period, (d.prev_re
 function reviewCell(by, at, required){
   if (by) return `<span class="rev-ok">ตรวจแล้ว</span><span class="rev-sub">${esc(by)} · ${dTH(localDay(at))}</span>`;
   return required ? `<span class="pill st-late">ค้างตรวจ</span>` : `<span class="hint">–</span>`;
+}
+/* V.11.2 แถบค้างตรวจรับรอง ตอนดูทุกหน่วยงาน (Level 3 และบทบาทที่ตรวจรับรองได้) */
+async function reviewDueStrip(){
+  if (!(perm().can_review && !isOwnUnit()) || isAdmin()) return;
+  let list = [];
+  try { list = await db.disciplineSummary(); } catch (_){ return; }
+  const box = $("#discStrip"); if (!box || isSingle() || inExec() || S.view !== "dashboard") return;
+  const pend = list.filter(d => unitOf(d.unit_id) && pendingPeriods(d).length);
+  if (!pend.length) return;
+  const months = [...new Set(pend.flatMap(pendingPeriods))].sort().map(monthTH).join(", ");
+  box.innerHTML = `<div class="alert-strip rev-due" role="status"><span>ค้างตรวจรับรอง <b>${pend.length}</b> หน่วยงาน (เดือน ${esc(months)})</span><button class="btn sm" id="revDueBtn">ไปตรวจรับรอง</button></div>`;
+  $("#revDueBtn").onclick = () => { S.view = "discipline"; renderShell(); };
 }
 async function disciplineStrip(unitId){
   const box = $("#discStrip"); if (!box) return;
