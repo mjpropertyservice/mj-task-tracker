@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AeTGrrASre6cJxyIC5AZjT5ZBGFcwkD+gXzgY214IBM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://lfewevxsfonajvmlngqb.supabase.co wss://lfewevxsfonajvmlngqb.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-JyEUs1n0AlwGxqpVVLjJQYimu33Wcbo4x5F8J1JP13s='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://lfewevxsfonajvmlngqb.supabase.co wss://lfewevxsfonajvmlngqb.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MJ TRACK</title>
@@ -650,7 +650,7 @@ const EXEC_CATEGORY = { hq_all:"ทุกฝ่าย / ร่วมกัน", 
   hq_mjs:"MJS (GM)", hq_mjso:"MJSO" };
 const HQ_SHORT = { hq_strat:"00", hq_bd:"01", hq_om:"02", hq_eng:"03", hq_fina:"04", hq_fin:"05", hq_hr:"06", hq_acc:"07", hq_mjs:"MJS", hq_mjso:"MJSO" };
 const HQ_DEPT = Object.fromEntries(Object.entries(EXEC_CATEGORY).filter(([k]) => k !== "hq_all"));
-const HQ_POSITIONS = ["CEO","PMO & Data Analyst","PFM (ผู้จัดการกลุ่มโครงการ)","AM (ผู้จัดการพื้นที่) · โซน HO กรุงเทพฯ","AM (ผู้จัดการพื้นที่) · โซน HB ภูเก็ต","เลขานุการฝ่าย PFM / AM","Engineering Manager","Asst. Engineering Manager",
+const HQ_POSITIONS = ["CEO","PMO & Data Analyst","PFM (ผู้จัดการฝ่ายบริหารทรัพย์สิน)","PFM (ผู้จัดการกลุ่มโครงการ)","AM (ผู้จัดการพื้นที่) · โซน HO กรุงเทพฯ","AM (ผู้จัดการพื้นที่) · โซน HB ภูเก็ต","เลขานุการฝ่าย PFM / AM","Engineering Manager","Asst. Engineering Manager",
   "Asset & Capex Engineer","Finance & Account Manager","Senior Accountant","Accountant","Senior Finance","HR Manager","HRM Officer (Payroll/Welfare)","Recruitment Officer",
   "Corporate Finance Manager","BD Manager","Marketing & Content Officer (Group)","IT & Digital Lead","GM","Admin","Agent"];
 const EXEC_LEVEL = { none:"ไม่เห็นเมนู Executive Meeting", member:"สมาชิกฝ่าย · เห็นงานของฝ่ายตนเอง + ทุกฝ่าย · เพิ่ม/แก้ไข/ยกเลิกได้",
@@ -954,7 +954,7 @@ class DemoDB {
     ];
     this.P.forEach(p => { if (!p.exec_access) p.exec_access = p.user_id === "u-exec" ? "viewer" : p.user_id === "u-ops1" ? "member" : "none"; });
     Object.assign(this.P.find(p => p.user_id === "u-exec"), {hq_dept:"hq_strat", position:"CEO"});
-    Object.assign(this.P.find(p => p.user_id === "u-ops1"), {hq_dept:"hq_om", position:"PFM (ผู้จัดการกลุ่มโครงการ)"});
+    Object.assign(this.P.find(p => p.user_id === "u-ops1"), {hq_dept:"hq_om", position:"PFM (ผู้จัดการฝ่ายบริหารทรัพย์สิน)"});
     Object.assign(this.P.find(p => p.user_id === "u-ops2"), {hq_dept:"hq_om", position:"AM (ผู้จัดการพื้นที่) · โซน HO กรุงเทพฯ"});
     Object.assign(this.P.find(p => p.user_id === "u-admin"), {hq_dept:"hq_strat", position:"IT & Digital Lead"});
     this.P.forEach(p => { p.email_due = true; p.email_digest = this.role_(p).scope !== "own_unit"; p.notify_email = null; p.report_freq = p.role === "committee" ? "monthly" : p.role === "hq_viewer" ? "weekly" : "none"; });
