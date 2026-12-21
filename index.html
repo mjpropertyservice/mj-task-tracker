@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mzzcXxmgcCzHqWluHwGUPlZHZADP/OpUMgJOfoEmzDc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://lfewevxsfonajvmlngqb.supabase.co wss://lfewevxsfonajvmlngqb.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AeTGrrASre6cJxyIC5AZjT5ZBGFcwkD+gXzgY214IBM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://lfewevxsfonajvmlngqb.supabase.co wss://lfewevxsfonajvmlngqb.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MJ TRACK</title>
@@ -644,11 +644,11 @@ const KIND = { condo:"อาคารชุด", village:"หมู่บ้า�
 /* V.08 Executive Meeting (สำนักงานใหญ่): ใช้ตารางงานเดียวกัน แต่ “ที่มา” และ “ฝ่าย” ต่างจากงานนิติบุคคล */
 const UNIT_SOURCE = {...SOURCE}, UNIT_CATEGORY = {...CATEGORY};
 const EXEC_SOURCE = { exec_meeting:"มติที่ประชุม Executive Meeting", ceo_order:"ข้อสั่งการ CEO", hq_kpi:"KPI / โครงการสำนักงานใหญ่", other:"อื่น ๆ" };
-/* V.09 ฝ่ายของสำนักงานใหญ่ (ตาม MJ HQ Manpower 2570) */
-const EXEC_CATEGORY = { hq_all:"ทุกฝ่าย / ร่วมกัน", hq_ceo:"CEO · ประธานเจ้าหน้าที่บริหาร", hq_pmo:"PMO · สำนักงานบริหารโครงการ", hq_om:"บริหารทรัพย์สิน · PFM / AM",
-  hq_eng:"ENG · ฝ่ายวิศวกรรม", hq_fin:"FIN · ฝ่ายการเงินอาคารชุด", hq_fina:"FIN · ฝ่ายบัญชีอาคารชุด", hq_acc:"ACC · ฝ่ายบัญชี / บริหารองค์กรส่วนกลาง",
-  hq_hr:"HR · ฝ่ายทรัพยากรบุคคล", hq_bd:"BD · ฝ่ายพัฒนาธุรกิจและการตลาด", hq_it:"IT · ฝ่ายเทคโนโลยีและดิจิทัล", hq_mjs:"MJS · MJS Engineering and Technology (บริการวิศวกรรมและเทคโนโลยีอาคาร)", hq_mjso:"MJSO · MJ Property Solution Co.,Ltd. (นายหน้าและที่ปรึกษาอสังหาริมทรัพย์)" };
-const HQ_SHORT = { hq_ceo:"CEO", hq_pmo:"PMO", hq_om:"PFM/AM", hq_eng:"ENG", hq_fin:"FIN การเงิน", hq_fina:"FIN บัญชี", hq_acc:"ACC", hq_hr:"HR", hq_bd:"BD", hq_it:"IT", hq_mjs:"MJS", hq_mjso:"MJSO" };
+/* V.11 ฝ่ายของสำนักงานใหญ่ ตามโครงสร้างใหม่ 2570 (00–07, MJS, MJSO) */
+const EXEC_CATEGORY = { hq_all:"ทุกฝ่าย / ร่วมกัน", hq_strat:"00 กลยุทธ์และพัฒนาองค์กร", hq_bd:"01 พัฒนาธุรกิจ", hq_om:"02 บริหารทรัพย์สิน",
+  hq_eng:"03 วิศวกรรม", hq_fina:"04 บัญชีนิติบุคคล", hq_fin:"05 การเงินนิติบุคคล", hq_hr:"06 ทรัพยากรบุคคล", hq_acc:"07 การเงินและธุรการองค์กร",
+  hq_mjs:"MJS (GM)", hq_mjso:"MJSO" };
+const HQ_SHORT = { hq_strat:"00", hq_bd:"01", hq_om:"02", hq_eng:"03", hq_fina:"04", hq_fin:"05", hq_hr:"06", hq_acc:"07", hq_mjs:"MJS", hq_mjso:"MJSO" };
 const HQ_DEPT = Object.fromEntries(Object.entries(EXEC_CATEGORY).filter(([k]) => k !== "hq_all"));
 const HQ_POSITIONS = ["CEO","PMO & Data Analyst","PFM (ผู้จัดการกลุ่มโครงการ)","AM (ผู้จัดการพื้นที่) · โซน HO กรุงเทพฯ","AM (ผู้จัดการพื้นที่) · โซน HB ภูเก็ต","เลขานุการฝ่าย PFM / AM","Engineering Manager","Asst. Engineering Manager",
   "Asset & Capex Engineer","Finance & Account Manager","Senior Accountant","Accountant","Senior Finance","HR Manager","HRM Officer (Payroll/Welfare)","Recruitment Officer",
@@ -948,15 +948,15 @@ class DemoDB {
       {user_id:"u-ex01", email:"ex01.juristic@gmail.com", display_name:"นิติฯ ตัวอย่าง ริเวอร์ไซด์", role:"unit", unit_id:"unit-EX01", active:true},
       {user_id:"u-ex02", email:"ex02.juristic@gmail.com", display_name:"นิติฯ ตัวอย่าง พาร์ควิว", role:"unit", unit_id:"unit-EX02", active:true},
       {user_id:"u-cm01", email:"board.ex01@gmail.com", display_name:"กรรมการนิติฯ ริเวอร์ไซด์ (ตัวอย่าง)", role:"committee", unit_id:null, active:true, email_digest:false},
-      {user_id:"u-sec", email:"secretary.em@gmail.com", display_name:"PMO สำนักงานใหญ่ (ตัวอย่าง)", role:"hq_staff", unit_id:null, active:true, exec_access:"editor", hq_dept:"hq_pmo", position:"PMO & Data Analyst"},
+      {user_id:"u-sec", email:"secretary.em@gmail.com", display_name:"PMO สำนักงานใหญ่ (ตัวอย่าง)", role:"hq_staff", unit_id:null, active:true, exec_access:"editor", hq_dept:"hq_strat", position:"PMO & Data Analyst"},
       {user_id:"u-hr", email:"hr.hq.demo@gmail.com", display_name:"ฝ่ายบุคคล สำนักงานใหญ่ (ตัวอย่าง)", role:"hq_staff", unit_id:null, active:true, exec_access:"member", hq_dept:"hq_hr", position:"HR Manager"},
       {user_id:"u-fin", email:"fin.hq.demo@gmail.com", display_name:"ฝ่ายการเงินอาคารชุด (ตัวอย่าง)", role:"hq_staff", unit_id:null, active:true, exec_access:"member", hq_dept:"hq_fin", position:"Senior Finance"}
     ];
     this.P.forEach(p => { if (!p.exec_access) p.exec_access = p.user_id === "u-exec" ? "viewer" : p.user_id === "u-ops1" ? "member" : "none"; });
-    Object.assign(this.P.find(p => p.user_id === "u-exec"), {hq_dept:"hq_ceo", position:"CEO"});
+    Object.assign(this.P.find(p => p.user_id === "u-exec"), {hq_dept:"hq_strat", position:"CEO"});
     Object.assign(this.P.find(p => p.user_id === "u-ops1"), {hq_dept:"hq_om", position:"PFM (ผู้จัดการกลุ่มโครงการ)"});
     Object.assign(this.P.find(p => p.user_id === "u-ops2"), {hq_dept:"hq_om", position:"AM (ผู้จัดการพื้นที่) · โซน HO กรุงเทพฯ"});
-    Object.assign(this.P.find(p => p.user_id === "u-admin"), {hq_dept:"hq_it", position:"IT & Digital Lead"});
+    Object.assign(this.P.find(p => p.user_id === "u-admin"), {hq_dept:"hq_strat", position:"IT & Digital Lead"});
     this.P.forEach(p => { p.email_due = true; p.email_digest = this.role_(p).scope !== "own_unit"; p.notify_email = null; p.report_freq = p.role === "committee" ? "monthly" : p.role === "hq_viewer" ? "weekly" : "none"; });
     this.NS = {id:1, due_days:3, due_hour:7, digest_dow:1, digest_hour:8, updated_at:null, updated_by:null};
     this.A = ["EX01","EX02","EX03"].map(c => ({ops_user_id:"u-ops1", unit_id:"unit-"+c, assigned_at:new Date().toISOString()}))
@@ -1022,11 +1022,11 @@ class DemoDB {
     const tue = off => { const d = new Date(T + "T00:00:00"); d.setDate(d.getDate() - (d.getDay() - 2 + 7) % 7 + off); return d.toLocaleDateString("en-CA"); };
     const ref = off => "Executive Meeting วันอังคารที่ " + dTH(tue(off), true);
     [ // [ชื่อเรื่อง, ที่มา, ฝ่าย, ผู้รับผิดชอบ, ประชุม(สัปดาห์ก่อน), กำหนดเสร็จ(วันจากวันนี้), สถานะ, %, หมายเหตุล่าสุด]
-      ["สรุป KPI องค์กรสำนักงานใหญ่ ไตรมาส 4 เสนอ CEO","exec_meeting","hq_pmo","เกศรินทร์ ทองสุข (PMO)",-7,10,"in_progress",50,"รวบรวม KPI จากทุกฝ่ายแล้ว 6 จาก 9 ฝ่าย"],
+      ["สรุป KPI องค์กรสำนักงานใหญ่ ไตรมาส 4 เสนอ CEO","exec_meeting","hq_strat","เกศรินทร์ ทองสุข (PMO)",-7,10,"in_progress",50,"รวบรวม KPI จากทุกฝ่ายแล้ว 6 จาก 9 ฝ่าย"],
       ["จัดทำ Site KPI รายโครงการ (นิติบุคคล 33 แห่ง)","exec_meeting","hq_om","ฝ่ายปฏิบัติการ",-7,21,"in_progress",30,"ร่างตัวชี้วัด 5 ด้าน รอยืนยันกับผู้จัดการเขต"],
       ["กำหนด Position KPI ตามตำแหน่งงาน","exec_meeting","hq_hr","ฝ่ายทรัพยากรบุคคล",-7,28,"not_started",0,""],
       ["ติดตามยอดค้างชำระค่าส่วนกลางเกิน 6 เดือน","exec_meeting","hq_fin","ฝ่ายบัญชี-การเงิน",-14,-2,"in_progress",70,"ส่งหนังสือทวงถามครบทุกโครงการแล้ว"],
-      ["นำระบบ MJ TRACK ใช้กับทุกหน่วยงาน","exec_meeting","hq_it","ฝ่ายธุรการประชาสัมพันธ์",-14,-5,"done",100,"อบรมหน่วยงานครบ ใช้งานจริงแล้ว"],
+      ["นำระบบ MJ TRACK ใช้กับทุกหน่วยงาน","exec_meeting","hq_strat","ฝ่ายธุรการประชาสัมพันธ์",-14,-5,"done",100,"อบรมหน่วยงานครบ ใช้งานจริงแล้ว"],
       ["แผนบำรุงรักษาเชิงป้องกันระบบลิฟต์ปี 2570","exec_meeting","hq_eng","ฝ่ายวิศวกรรม",-14,14,"on_hold",40,"รอใบเสนอราคาจากผู้รับเหมา 2 ราย"],
       ["เตรียมเอกสารตรวจติดตาม ISO 9001 รอบต้นปี","ceo_order","hq_all","คณะทำงาน ISO",0,30,"not_started",0,""],
       ["ทบทวนแผนการตลาดรับบริหารโครงการใหม่","hq_kpi","hq_bd","ฝ่ายพัฒนาธุรกิจและการตลาด",0,45,"not_started",0,""]
@@ -1155,7 +1155,7 @@ class DemoDB {
   async setCompanyLogo(v){ this.admin(); this.coLogo = v; }
   hqCats(m){ const ex = this.execOf(m); return ["editor","viewer"].includes(ex) ? null : ["hq_all", m && m.hq_dept, ...((m && m.hq_view_depts) || [])].filter(Boolean); }
   canWriteCat(t){ const m = this.me_(), u = this.U.find(x => x.id === t.unit_id) || {}; if (u.kind !== "hq" || this.execOf(m) === "editor") return true; return t.category === "hq_all" || t.category === (m && m.hq_dept); }
-  async setViewDepts(userId, depts){ const m = this.me_(); if (!(m && (m.role === "hq_admin" || (m.hq_dept === "hq_ceo" && ["viewer","editor"].includes(this.execOf(m)))))) throw new Error("ไม่มีสิทธิ์: เฉพาะผู้ดูแลระบบ หรือประธานเจ้าหน้าที่บริหาร");
+  async setViewDepts(userId, depts){ const m = this.me_(); if (!(m && (m.role === "hq_admin" || (m.position === "CEO" && ["viewer","editor"].includes(this.execOf(m)))))) throw new Error("ไม่มีสิทธิ์: เฉพาะผู้ดูแลระบบ หรือประธานเจ้าหน้าที่บริหาร");
     const p = this.P.find(x => x.user_id === userId); if (!p) throw new Error("ไม่พบบัญชี"); p.hq_view_depts = [...new Set(depts)].filter(d => d !== p.hq_dept).sort(); return this.clone(p.hq_view_depts); }
   seeTask(t){ const m = this.me_(), u = this.U.find(x => x.id === t.unit_id) || {}; if (u.kind !== "hq") return true; const c = this.hqCats(m); return !c || c.includes(t.category); }
   async tasks(){ const ids = this.readable(); return this.clone(this.T.filter(t => ids.includes(t.unit_id) && this.seeTask(t))); }
@@ -1303,7 +1303,7 @@ const myViewDepts = () => (S.me && S.me.hq_view_depts) || [];
 /* ฝ่ายที่มองเห็น (ใช้กับตัวกรอง): สมาชิกฝ่าย = ทุกฝ่าย + ฝ่ายตนเอง + ฝ่ายที่ได้รับสิทธิ์ดูเพิ่ม */
 const viewCatMap = () => inExec() && execLevel() === "member" ? Object.fromEntries(Object.entries(CATEGORY).filter(([k]) => k === "hq_all" || k === myDept() || myViewDepts().includes(k))) : CATEGORY;
 const taskWritableCat = t => !isHqUnit(t.unit_id) || execLevel() !== "member" || t.category === "hq_all" || t.category === myDept();
-const canAccessAdmin = () => isAdmin() || (myDept() === "hq_ceo" && ["viewer","editor"].includes(execLevel()));
+const canAccessAdmin = () => isAdmin() || (S.me && S.me.position === "CEO" && ["viewer","editor"].includes(execLevel()));
 const execDefCat = () => execLevel() === "member" && HQ_DEPT[myDept()] ? myDept() : "hq_all";
 const pullerLabel = () => S.me ? (S.me.display_name || loginLabel(S.me.email)) + (S.me.position ? " · " + S.me.position : "") : "";
 const isExecOnly = () => myScope() === "exec";
@@ -2615,11 +2615,11 @@ async function admUsers(){
   $("#adm").innerHTML = `<div class="stack"><div class="deptbar"><label class="f" style="flex-direction:row;align-items:center;gap:8px"><span>แสดงฝ่าย</span>
       <select id="pDeptFilter" style="width:auto"><option value="*">ทุกบัญชี (${ps.length})</option>${gKeys.map(k => `<option value="${esc(k)}">${esc(userGroupLabel(k))} (${gCnt(k)})</option>`).join("")}</select></label>
       <span class="hint" id="pDeptNames"></span></div>
-    <div class="tbl-wrap"><table class="t"><thead><tr><th>ชื่อผู้ใช้ (เข้าระบบ)</th><th>ชื่อที่แสดง</th><th>บทบาท</th><th>หน่วยงาน</th><th>Executive Meeting</th><th>ฝ่าย / ตำแหน่ง</th><th>สถานะ</th><th></th></tr></thead><tbody>
+    <div class="tbl-wrap"><table class="t"><thead><tr><th>ชื่อผู้ใช้ (เข้าระบบ)</th><th>ชื่อ / ตำแหน่ง</th><th>บทบาท</th><th>หน่วยงาน</th><th>Executive Meeting</th><th>ฝ่าย</th><th>สถานะ</th><th></th></tr></thead><tbody>
     ${ps.map((p, i) => (i === 0 || userGroupKey(ps[i - 1]) !== userGroupKey(p) ? `<tr class="grp-row" data-dept="${esc(userGroupKey(p))}"><td colspan="8">${esc(userGroupLabel(userGroupKey(p)))} (${gCnt(userGroupKey(p))})</td></tr>` : "") + `<tr data-dept="${esc(userGroupKey(p))}"><td>${isUsername(p.email) ? `<span class="role-chip">User ID</span> ` : ""}${esc(loginLabel(p.email))}${p.must_change_password ? `<span class="ref">รอผู้ใช้ตั้งรหัสผ่านใหม่</span>` : ""}</td>
-      <td>${esc(p.display_name || "–")}${!p.hq_dept && unitCodes(p.user_id).length ? ` / <b>${esc(unitCodes(p.user_id).join(", "))}</b>` : ""}</td><td class="nowrap">${esc(roleName(p.role))}</td><td>${p.unit_id ? esc(unitOf(p.unit_id)?.code || "?") : unitCodes(p.user_id).length ? `<span title="${esc(unitCodes(p.user_id).join(", "))}">${esc(unitCodes(p.user_id).slice(0, 4).join(", "))}${unitCodes(p.user_id).length > 4 ? ` +${unitCodes(p.user_id).length - 4}` : ""}</span>` : "–"}</td>
+      <td style="min-width:180px"><b>${esc(p.display_name || "–")}</b>${p.hq_dept && p.position ? `<span class="ref">${esc(p.position)}</span>` : ""}${!p.hq_dept && unitCodes(p.user_id).length ? ` / <b>${esc(unitCodes(p.user_id).join(", "))}</b>` : ""}</td><td class="nowrap">${esc(roleName(p.role))}</td><td>${p.unit_id ? esc(unitOf(p.unit_id)?.code || "?") : unitCodes(p.user_id).length ? `<span title="${esc(unitCodes(p.user_id).join(", "))}">${esc(unitCodes(p.user_id).slice(0, 4).join(", "))}${unitCodes(p.user_id).length > 4 ? ` +${unitCodes(p.user_id).length - 4}` : ""}</span>` : "–"}</td>
       <td class="nowrap">${(lv => EXEC_PILL[lv] ? `<span class="pill ${EXEC_PILL[lv][1]}">${EXEC_PILL[lv][0]}</span>` : "–")(p.role === "hq_admin" ? "editor" : (p.exec_access && p.exec_access !== "none") ? p.exec_access : (roleOf(p.role) || {}).scope === "exec" ? "member" : "none")}</td>
-      <td>${p.hq_dept ? esc(deptName(p.hq_dept)) : "–"}${p.position ? `<span class="ref">${esc(p.position)}</span>` : ""}</td>
+      <td style="min-width:160px">${p.hq_dept ? esc(deptName(p.hq_dept)) : p.position ? `<span class="ref">${esc(p.position)}</span>` : "–"}</td>
       <td>${p.active ? `<span class="pill st-done">ใช้งาน</span>` : `<span class="pill st-on_hold">ระงับ</span>`}</td>
       <td style="white-space:nowrap;text-align:right"><button class="btn sm" data-pe="${esc(p.user_id)}">แก้ไขสิทธิ์</button> <button class="btn sm" data-pr="${esc(p.user_id)}">รีเซ็ตรหัสผ่าน</button> <button class="btn sm danger" data-pd="${esc(p.user_id)}" ${p.user_id === S.me.user_id ? "disabled title=\"ลบบัญชีของตัวเองไม่ได้\"" : ""}>ลบบัญชี</button></td></tr>`).join("")}
     </tbody></table></div>
